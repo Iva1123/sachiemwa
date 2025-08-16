@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Slideshow 💖</title>
+<style>
+  /* 🌸 Base Styles */
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #fff0f5, #ffe4e1);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* 💌 Envelope Intro */
+  #envelope-screen {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 20;
+    perspective: 1200px;
+  }
+
+  #envelope {
+    position: relative;
+    width: 40vw;
+    max-width: 260px;
+    height: 28vw;
+    max-height: 180px;
+    background: #fff;
+    border: 3px solid #ff7eb3;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    overflow: hidden;
+    transition: transform 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 1s ease;
+  }
+
+  .envelope-top {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 50%;
+    background: #ffcad4;
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    border-bottom: 3px solid #ff7eb3;
+    transform-origin: top center;
+    transition: transform 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .envelope-bottom {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 50%;
+    background: #fff;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+  }
+
+  .heart {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5vw;
+    max-width: 34px;
+    height: 4vw;
+    max-height: 30px;
+    background: #ff4d6d;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    animation: pulse 1.5s infinite;
+    z-index: 2;
+  }
+  .heart:before,
+  .heart:after {
+    content: "";
+    position: absolute;
+    width: 5vw;
+    max-width: 34px;
+    height: 4vw;
+    max-height: 30px;
+    background: #ff4d6d;
+    border-radius: 50%;
+  }
+  .heart:before { top: -2.5vw; max-top: -18px; left: 0; }
+  .heart:after { left: 2.5vw; max-left: 18px; top: 0; }
+
+  @keyframes pulse {
+    0%,100% { transform: translate(-50%, -50%) rotate(-45deg) scale(1); }
+    50% { transform: translate(-50%, -50%) rotate(-45deg) scale(1.2); }
+  }
+
+  #open-text {
+    color: white;
+    margin-top: 2vw;
+    font-size: 5vw;
+    max-font-size: 20px;
+    animation: blink 1.5s infinite;
+    text-align:center;
+  }
+  @keyframes blink { 50% { opacity: 0.4; } }
+
+  /* 🌸 Slideshow */
+  .slideshow-container {
+    position: relative;
+    max-width: 90vw;
+    width: 90%;
+    height: 50vh;
+    max-height: 500px;
+    overflow: hidden;
+    border-radius: 4vw;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.25);
+    background: #000;
+    margin: auto;
+    display: none;
+  }
+
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s ease-in-out, transform 0.5s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .slide.active { opacity: 1; z-index: 1; }
+  .slide img, .slide video {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    border-radius: 4vw;
+    background: #000;
+    transition: transform 0.6s ease;
+  }
+  .slide img:hover, .slide video:hover { transform: scale(1.05); }
+
+  .caption {
+    position: absolute;
+    bottom: 5%;
+    width: 100%;
+    text-align: center;
+    font-family: 'Great Vibes', cursive;
+    font-size: 6vw;
+    max-font-size: 32px;
+    color: #fff;
+    text-shadow: 2px 2px 12px rgba(0,0,0,0.9);
+    animation: fadeInUp 2s ease;
+  }
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(10px);} to { opacity:1; transform:translateY(0);} }
+
+  .dots { text-align: center; margin-top: 1vw; z-index: 2; display: none; }
+  .dot {
+    height: 3vw; width: 3vw;
+    max-height: 12px; max-width:12px;
+    margin: 0 1vw;
+    background-color: rgba(0,0,0,0.3);
+    border-radius: 50%;
+    display: inline-block;
+    transition: background 0.4s, transform 0.3s;
+    cursor: pointer;
+  }
+  .dot.active {
+    background-color: #ff7eb3;
+    transform: scale(1.3);
+    box-shadow: 0 0 8px #ff7eb3;
+  }
+
+  /* Floating Text & Pics */
+  .floating-text span { position:absolute; font-size:6vw; max-font-size:26px; font-weight:bold; color:rgba(255,105,180,0.7); text-shadow:0 0 12px rgba(255,20,147,0.6); animation: floatUp 12s linear infinite; white-space:nowrap; }
+  @keyframes floatUp { from{ transform: translateY(100vh); opacity:1; } to{ transform: translateY(-20vh); opacity:0; } }
+
+  .floating-pics img { position:absolute; width:14vw; max-width:55px; height:14vw; max-height:55px; opacity:0.8; animation: floatPic 16s linear infinite; }
+  @keyframes floatPic { from{ transform:translateY(100vh) rotate(0deg); opacity:1; } to{ transform:translateY(-15vh) rotate(360deg); opacity:0; } }
+
+  /* Music Button */
+  #music-btn {
+    position: fixed; top:3vw; right:3vw;
+    padding:2vw 5vw; font-size:4vw;
+    border:none; border-radius:50px; cursor:pointer;
+    background: linear-gradient(45deg, #ff5fa2, #ff9966);
+    color:white; z-index:10;
+    box-shadow:0 0 15px rgba(255,105,180,0.8),0 0 30px rgba(255,182,193,0.6);
+    transition: transform 0.25s ease, box-shadow 0.3s ease;
+    display:none;
+  }
+  #music-btn:hover { transform: scale(1.1); box-shadow:0 0 25px rgba(255,20,147,1),0 0 50px rgba(255,182,193,0.9); }
+
+  /* Sparkles */
+  .sparkle { position:absolute; width:1.5vw; max-width:6px; height:1.5vw; max-height:6px; background:radial-gradient(circle, #ff9ce2, #ff4d6d); border-radius:50%; pointer-events:none; opacity:0.8; filter:drop-shadow(0 0 8px #ff7eb3); animation:sparkleUp linear infinite; }
+  @keyframes sparkleUp { from{ transform:translateY(100vh) scale(1); opacity:1; } to{ transform:translateY(-20vh) scale(0.5); opacity:0; } }
+
+  .particle { position:absolute; width:1vw; max-width:4px; height:1vw; max-height:4px; background: rgba(255,182,193,0.6); border-radius:50%; pointer-events:none; animation:particleFloat linear infinite; }
+  @keyframes particleFloat { from{ transform:translateY(100vh) scale(1); opacity:1; } to{ transform:translateY(-10vh) scale(0.3); opacity:0; } }
+
+  /* Lens Flare */
+  .lens-flare {
+    position: absolute;
+    width: 20vw; max-width:150px; height:20vw; max-height:150px;
+    background: radial-gradient(circle, rgba(255,192,203,0.5) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: flareMove 12s linear infinite;
+    mix-blend-mode: screen;
+    filter: blur(4vw); max-blur:25px;
+  }
+  @keyframes flareMove { 0%{ top:10%; left:0%; } 25%{ top:30%; left:40%; } 50%{ top:20%; left:70%; } 75%{ top:50%; left:30%; } 100%{ top:10%; left:0%; } }
+
+</style>
+</head>
+<body>
+
+<!-- Envelope -->
+<div id="envelope-screen">
+  <div id="envelope">
+    <div class="envelope-top"></div>
+    <div class="envelope-bottom"></div>
+    <div class="heart"></div>
+  </div>
+  <div id="open-text">Click to open 💌</div>
+</div>
+
+<!-- Slideshow -->
+<div class="slideshow-container">
+  <div class="slide active">
+    <img src="SachieNavarro.jpg" alt="Us 1">
+    <div class="caption">I love you Sachie</div>
+  </div>
+  <div class="slide">
+    <img src="SachieNavarro2.jpg" alt="Us 2">
+    <div class="caption">Forever and always</div>
+  </div>
+  <div class="slide">
+    <img src="Sachienavarro3.jpg" alt="Us 3">
+  </div>
+  <div class="slide">
+    <img src="Sachienavarro4.jpg" alt="Us 4">
+  </div>
+  <div class="slide">
+    <video muted playsinline>
+      <source src="withmylangga1.mp4" type="video/mp4">
+    </video>
+  </div>
+</div>
+
+<!-- Navigation Dots -->
+<div class="dots">
+  <span class="dot active"></span>
+  <span class="dot"></span>
+  <span class="dot"></span>
+  <span class="dot"></span>
+  <span class="dot"></span>
+</div>
+
+<!-- Floating Text & Pics -->
+<div class="floating-text"></div>
+<div class="floating-pics"></div>
+
+<!-- Lens Flare -->
+<div class="lens-flare"></div>
+
+<!-- Music -->
+<audio id="bg-music" loop>
+  <source src="aphrodite.mp3" type="audio/mp3">
+</audio>
+<button id="music-btn">🎵 Play Music</button>
+
+<script>
+let slideIndex=0;
+const slides=document.querySelectorAll(".slide");
+const dots=document.querySelectorAll(".dot");
+const music=document.getElementById("bg-music");
+const musicBtn=document.getElementById("music-btn");
+let playing=false;
+let slideTimer;
+
+const envelope=document.getElementById("envelope");
+const envelopeScreen=document.getElementById("envelope-screen");
+const slideshow=document.querySelector(".slideshow-container");
+const dotsContainer=document.querySelector(".dots");
+
+envelope.addEventListener("click",()=>{
+  document.querySelector(".envelope-top").style.transform="rotateX(-180deg)";
+  setTimeout(()=>{
+    envelope.style.transform="scale(1.2) rotateZ(5deg)";
+    envelope.style.opacity="0";
+
+    // Heart explosion
+    const heart=document.querySelector(".heart");
+    for(let i=0;i<20;i++){
+      const spark=document.createElement("div");
+      spark.className="sparkle";
+      spark.style.left="50%";
+      spark.style.top="50%";
+      spark.style.width=spark.style.height=(4+Math.random()*6)+"px";
+      spark.style.animationDuration=(1+Math.random()*1.5)+"s";
+      spark.style.transform=`translate(${(Math.random()-0.5)*200}px,${(Math.random()-0.5)*200}px)`;
+      envelopeScreen.appendChild(spark);
+      setTimeout(()=>spark.remove(),2000);
+    }
+  },600);
+
+  setTimeout(()=>{
+    envelopeScreen.style.display="none";
+    slideshow.style.display="block";
+    dotsContainer.style.display="block";
+    musicBtn.style.display="block";
+    showSlide(slideIndex);
+  },1200);
+});
+
+/* Slideshow Control */
+function showSlide(n){
+  slides.forEach((slide,i)=>{
+    slide.classList.remove("active");
+    dots[i].classList.remove("active");
+    const vid=slide.querySelector("video");
+    if(vid){ vid.pause(); vid.currentTime=0; }
+  });
+  slides[n].classList.add("active");
+  dots[n].classList.add("active");
+  const video=slides[n].querySelector("video");
+  clearTimeout(slideTimer);
+  if(video){ video.play(); slideTimer=setTimeout(nextSlide,11000);}
+  else { slideTimer=setTimeout(nextSlide,5000);}
+}
+function nextSlide(){ slideIndex=(slideIndex+1)%slides.length; showSlide(slideIndex);}
+dots.forEach((dot,i)=>{dot.addEventListener("click",()=>{slideIndex=i; showSlide(slideIndex);});});
+
+/* Music Toggle */
+musicBtn.addEventListener("click",()=>{
+  if(playing){ music.pause(); musicBtn.textContent="🎵 Play Music";}
+  else { music.play(); musicBtn.textContent="⏸ Pause Music";}
+  playing=!playing;
+});
+
+/* Floating Text */
+const floatingText=document.querySelector(".floating-text");
+function createFloatingText(){
+  const span=document.createElement("span");
+  span.textContent="I Love You 💖";
+  span.style.left=Math.random()*90+"vw";
+  span.style.animationDuration=(10+Math.random()*6)+"s";
+  floatingText.appendChild(span);
+  setTimeout(()=>span.remove(),12000);
+}
+setInterval(createFloatingText,2500);
+
+/* Floating Pics */
+const floatingPics=document.querySelector(".floating-pics");
+const picSrc="Sachienavarro5float.jpg";
+function createFloatingPic(){
+  const img=document.createElement("img");
+  img.src=picSrc;
+  img.style.left=Math.random()*90+"vw";
+  img.style.animationDuration=(14+Math.random()*8)+"s";
+  floatingPics.appendChild(img);
+  setTimeout(()=>img.remove(),18000);
+}
+setInterval(createFloatingPic,3500);
+
+/* Sparkles */
+function createSparkle(){
+  const sparkle=document.createElement("div");
+  sparkle.classList.add("sparkle");
+  sparkle.style.left=Math.random()*100+"vw";
+  sparkle.style.width=sparkle.style.height=(4+Math.random()*6)+"px";
+  sparkle.style.animationDuration=(6+Math.random()*4)+"s";
+  document.body.appendChild(sparkle);
+  setTimeout(()=>sparkle.remove(),10000);
+}
+setInterval(createSparkle,300);
+
+/* Glow Particles */
+function createParticle(){
+  const p=document.createElement("div");
+  p.classList.add("particle");
+  p.style.left=Math.random()*100+"vw";
+  p.style.width=p.style.height=(2+Math.random()*4)+"px";
+  p.style.animationDuration=(8+Math.random()*6)+"s";
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),14000);
+}
+setInterval(createParticle,400);
+</script>
+</body>
+</html>
